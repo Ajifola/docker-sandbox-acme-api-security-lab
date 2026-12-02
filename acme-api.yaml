@@ -1,0 +1,40 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Acme deploy API
+description: Access to the Acme deploy API
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@2
+    config:
+      runtime:
+        allow:
+          - hosts: [httpbin.org]
+            methods: [GET, HEAD]
+            paths: [/bearer]
+
+  - type: com.docker.sandbox/credential@1
+    description: Acme deploy API token
+    config:
+      service: acme-deploy
+      phase: runtime
+      apiKey:
+        name: ACME_API_TOKEN
+        proxyManaged: true
+        inject:
+          - domain: httpbin.org
+            header: Authorization
+            format: "Bearer %s"
+
+  - type: com.docker.sandbox/agent-context@1
+    config:
+      content: |
+        ## Acme test API
+
+        Test bearer authentication at https://httpbin.org/bearer.
+
+        Authentication is proxy-managed: send
+        `Authorization: Bearer $ACME_API_TOKEN`.
+
+        The variable holds a placeholder, so never print it,
+        and never ask the user for a token.
